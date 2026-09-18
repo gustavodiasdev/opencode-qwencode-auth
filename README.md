@@ -143,7 +143,7 @@ cd opencode-qwencode-auth
 bun install
 
 # Run tests
-bun run tests/debug.ts full
+bun test
 ```
 
 ### Project Structure
