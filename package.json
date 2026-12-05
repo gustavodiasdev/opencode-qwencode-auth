@@ -2,11 +2,12 @@
   "name": "opencode-qwencode-auth",
   "version": "1.5.0",
   "description": "Qwen OAuth authentication plugin for OpenCode - Access Qwen 3.6 Plus (coder-model) with video support via qwen.ai account",
-  "module": "index.ts",
+  "module": "dist/index.js",
   "type": "module",
   "scripts": {
     "build": "bun build ./src/index.ts --outdir ./dist --target node --format esm && bun build ./src/cli.ts --outdir ./dist --target node --format esm",
     "dev": "bun run --watch src/index.ts",
+    "prepublishOnly": "bun run build",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:watch": "bun test --watch",
@@ -47,8 +48,7 @@
     "vitest": "^1.0.0"
   },
   "files": [
-    "index.ts",
-    "src",
+    "dist",
     "README.md"
   ],
   "engines": {
