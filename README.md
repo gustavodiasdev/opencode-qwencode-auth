@@ -8,15 +8,16 @@
   <img src="assets/screenshot.png" alt="OpenCode with Qwen Code" width="800">
 </p>
 
-**Authenticate OpenCode CLI with your qwen.ai account.** This plugin enables you to use the `coder-model` with **1,000 free requests per day** — powered by Qwen 3.6 Plus with video and vision support. No API key or credit card required!
+**Authenticate OpenCode CLI with your qwen.ai account.** This plugin enables you to use the `coder-model` — powered by Qwen 3.6 Plus with video and vision support — through Qwen OAuth, without an API key.
+
+> [!WARNING]
+> **The Qwen OAuth free tier was discontinued on 2026-04-15.** Qwen Code's [authentication docs](https://github.com/QwenLM/qwen-code/blob/main/docs/users/configuration/auth.md) now describe Qwen OAuth as a sign-in for accounts with an active **Plus or Pro subscription** from [chat.qwen.ai](https://chat.qwen.ai). Without a subscription, authentication or requests made through this plugin are expected to fail. This plugin has not been re-verified against subscription accounts — if you have one, please report your results in the [issues](https://github.com/gustavodiasdev/opencode-qwencode-auth/issues). Otherwise, use an API key provider (Alibaba Cloud ModelStudio, OpenRouter, etc.) configured directly in OpenCode.
 
 [🇧🇷 Leia em Português](./README.pt-BR.md) | [📜 Changelog](./CHANGELOG.md)
 
 ## ✨ Features
 
 - 🔐 **OAuth Device Flow** - Secure browser-based authentication (RFC 8628)
-- 🆓 **1,000 req/day free** - Free quota reset daily at midnight UTC
-- ⚡ **60 req/min** - Rate limit of 60 requests per minute
 - 🧠 **1M context window** - Massive context support for large projects
 - 🔄 **Auto-refresh** - Tokens renewed automatically before expiration
 - ⏱️ **Reliability** - Built-in request throttling and automatic retry for transient errors
@@ -53,17 +54,15 @@ Edit `~/.config/opencode/opencode.json`:
 #### Specific version
 ```json
 {
-  "plugin": ["opencode-qwencode-auth@1.3.0"]
+  "plugin": ["opencode-qwencode-auth@1.5.0"]
 }
 ```
 
 ## ⚠️ Limits & Quotas
 
-- **Rate Limit:** 60 requests per minute
-- **Daily Quota:** 1,000 requests per day (reset at midnight UTC)
-- **Web Search:** 200 requests/minute, 1,000/day (separate quota)
+The former free tier (1,000 requests/day, 60 requests/minute) no longer exists. Limits now depend on your Qwen subscription plan and are set by Qwen, not by this plugin.
 
-> **Note:** These limits are set by the Qwen OAuth API and may change. For professional use with higher quotas, consider using a [DashScope API Key](https://dashscope.aliyun.com).
+> **Note:** For professional use, consider using a [DashScope API Key](https://dashscope.aliyun.com).
 
 ## 🔑 Usage
 
@@ -77,7 +76,9 @@ opencode auth login
 
 ### 2. Select Provider
 
-Choose **"Other"** and type `qwen-code`.
+Choose **"Qwen Code"** from the provider list. If it is not listed, choose **"Other"** and type `qwen-code`.
+
+> If OpenCode then asks for an **API key** instead of opening the browser, the plugin was not loaded — see [Troubleshooting](#-troubleshooting).
 
 ### 3. Authenticate
 
@@ -105,6 +106,14 @@ opencode --provider qwen-code --model coder-model
 
 ## 🔧 Troubleshooting
 
+### OpenCode asks for an API key / "Qwen Code" provider is missing
+
+This means OpenCode did not load the plugin. Versions up to 1.3.0 shipped TypeScript sources that recent OpenCode releases cannot load (`ENOENT ... src/constants.js`, `failed to load plugin`).
+
+1.  Make sure the plugin is listed in `~/.config/opencode/opencode.json` (not the old `~/.opencode/opencode.jsonc`).
+2.  Use version **1.5.0 or later**, which ships compiled JavaScript.
+3.  Restart OpenCode so it reinstalls the plugin, and check its logs for `failed to load plugin`.
+
 ### "Invalid access token" or "Token expired"
 
 The plugin usually handles refresh automatically. If you see this error immediately:
@@ -118,10 +127,9 @@ The plugin usually handles refresh automatically. If you see this error immediat
 
 ### Rate limit exceeded (429 errors)
 
-If you hit the 60 req/min or 1,000 req/day limits:
-- **Rate limit (60/min):** Wait a few minutes before trying again
-- **Daily quota (1,000/day):** Wait until midnight UTC for the quota to reset
-- **Web Search (200/min, 1,000/day):** Separate quota for web search tool
+The plugin retries 429 responses automatically with backoff. If they persist:
+- Wait a few minutes before trying again
+- Check the quota of your Qwen subscription plan
 - Consider using a [DashScope API Key](https://dashscope.aliyun.com) for professional use with higher quotas
 
 ### Enable Debug Logs
@@ -142,8 +150,11 @@ cd opencode-qwencode-auth
 # Install dependencies
 bun install
 
-# Run tests
-bun run tests/debug.ts full
+# Build the plugin (output in dist/)
+bun run build
+
+# Run unit tests
+bun test
 ```
 
 ### Project Structure

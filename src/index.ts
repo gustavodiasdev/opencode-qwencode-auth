@@ -279,7 +279,7 @@ export const QwenAuthPlugin = async (input: any) => {
         },
         models: Object.fromEntries(
           Object.entries(QWEN_MODELS).map(([id, m]) => {
-            const caps = 'capabilities' in m ? m.capabilities : {};
+            const caps: { vision?: boolean; video?: boolean } = 'capabilities' in m ? m.capabilities : {};
             const inputModalities = ['text'];
             if (caps?.vision) inputModalities.push('image');
             if (caps?.video) inputModalities.push('video');

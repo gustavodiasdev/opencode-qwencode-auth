@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠️ Important
+
+- **Qwen OAuth free tier discontinued (2026-04-15)** - READMEs no longer advertise 1,000 free requests/day; Qwen OAuth now requires a Plus or Pro subscription according to the Qwen Code docs (#13, #14)
+
+### 🔧 Fixes
+
+- **Fixed failed token refresh masking the real error** - `performTokenRefresh` referenced a variable scoped to its `try` block, so any refresh failure threw `ReferenceError` and the cache was not cleared on `invalid_grant` (expired/revoked refresh token) (#9)
+- Fixed type errors reported by `bun run typecheck`
+
+### 📦 Packaging
+
+- **Ship compiled `dist/` instead of TypeScript source** - Fixes `failed to load plugin` / `ENOENT ... src/constants.js` on recent OpenCode versions (#15, #16)
+- **Build on `prepare`** - `dist/` is now built on local install, `npm pack`, publish and git installs, instead of only on `npm publish`
+- **Added `main` and `exports`** pointing to `dist/index.js` so the entry point resolves under Node-style resolution, not only via `module`
+
+### 📝 Docs
+
+- Added troubleshooting for "OpenCode asks for an API key" (plugin not loaded) (#2, #13)
+- Fixed development instructions (`bun run build`, `bun test`) and the pinned version example
+
 ### 🚨 Critical Fixes
 
 - **Fixed provider reload after authentication** - Complete fix for provider disappearing after `/connect`

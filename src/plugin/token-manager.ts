@@ -222,9 +222,10 @@ class TokenManager {
       return null;
     }
 
+    const startTime = Date.now();
+
     try {
       debugLogger.info('Calling refreshAccessToken API...');
-      const startTime = Date.now();
       const refreshed = await refreshAccessToken(current.refreshToken);
       const elapsed = Date.now() - startTime;
       

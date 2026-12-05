@@ -5,6 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
 import { TokenManager, tokenManager } from '../../src/plugin/token-manager.js';
 import type { QwenCredentials } from '../../src/types.js';
+import { CredentialsClearRequiredError } from '../../src/errors.js';
 
 // Mock credentials for testing
 const mockCredentials: QwenCredentials = {
@@ -81,5 +82,29 @@ describe('TokenManager - Edge Cases', () => {
       tokenManagerInstance.clearCache();
       tokenManagerInstance.clearCache();
     }).not.toThrow();
+  });
+
+  describe('refresh failure', () => {
+    const originalFetch = globalThis.fetch;
+
+    afterEach(() => {
+      globalThis.fetch = originalFetch;
+    });
+
+    it('should surface invalid_grant as CredentialsClearRequiredError and clear the cache', async () => {
+      globalThis.fetch = (async () =>
+        new Response('{"error":"invalid_grant"}', { status: 400 })) as unknown as typeof fetch;
+
+      // Seed the in-memory cache only: setCredentials() would write to ~/.qwen/oauth_creds.json
+      (tokenManagerInstance as any).updateCacheState(expiredCredentials);
+
+      // Regression: the catch block used a variable scoped to the try block,
+      // so a failed refresh threw ReferenceError instead of the real error.
+      await expect(
+        (tokenManagerInstance as any).performTokenRefresh(expiredCredentials)
+      ).rejects.toBeInstanceOf(CredentialsClearRequiredError);
+
+      expect((tokenManagerInstance as any).memoryCache.credentials).toBeNull();
+    });
   });
 });
